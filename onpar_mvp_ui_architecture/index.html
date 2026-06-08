@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Onpar Studio — MVP UI Architecture (v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --darkblue:#081428; --indigo:#6942E2; --indigo-soft:#efeafe;
+    --turq:#28E7C5; --turq-soft:#e3fbf5; --turq-deep:#0f9c84;
+    --gray:#EAEAEA; --ink:#1b2436; --muted:#6b7280; --bg:#f4f3fa;
+    --card:#ffffff; --chip:#0a0a0a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:
+      radial-gradient(1200px 500px at 15% -5%, #efeafe 0%, rgba(239,234,254,0) 60%),
+      radial-gradient(1000px 500px at 100% 0%, #e3fbf5 0%, rgba(227,251,245,0) 55%),
+      var(--bg);
+    color:var(--ink); -webkit-font-smoothing:antialiased; padding:48px 28px 64px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--indigo);text-transform:uppercase;margin-bottom:10px;}
+  h1{font-size:40px;line-height:1.05;font-weight:800;color:var(--darkblue);margin:0 0 12px;letter-spacing:-.02em;}
+  .sub{font-size:16px;color:var(--muted);max-width:820px;line-height:1.5;margin:0;}
+  .scopebar{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap;}
+  .stamp{display:inline-flex;align-items:center;gap:7px;background:var(--darkblue);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:7px 13px;border-radius:999px;}
+  .stamp .dot{width:7px;height:7px;border-radius:50%;background:var(--turq);}
+  .roles{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:600;flex-wrap:wrap;}
+  .rolepill{background:#fff;border:1px solid var(--gray);border-radius:999px;padding:5px 11px;color:var(--ink);font-weight:600;}
+  .rolepill b{color:var(--indigo);}
+  .rolepill.op{background:var(--darkblue);color:#fff;border-color:var(--darkblue);}
+  hr.rule{border:none;height:3px;background:linear-gradient(90deg,var(--turq),var(--indigo));border-radius:2px;margin:26px 0 8px;opacity:.85;}
+
+  .connect{display:flex;flex-direction:column;align-items:center;margin:6px 0;}
+  .connect .line{width:2px;height:18px;background:#cfd2dd;}
+  .ctag{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--indigo);color:var(--indigo);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(105,66,226,.08);}
+  .ctag.green{border-color:var(--turq-deep);color:var(--turq-deep);box-shadow:0 2px 8px rgba(15,156,132,.1);}
+  .ctag svg{width:13px;height:13px;}
+
+  .bandlabel{font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:14px 2px 10px;display:flex;align-items:center;gap:10px;}
+  .bandlabel::after{content:"";flex:1;height:1px;background:var(--gray);}
+
+  .zone{position:relative;border-radius:22px;padding:20px 20px 22px;border:1px solid var(--gray);}
+  .zone.setup{background:linear-gradient(180deg,#eef1f8,#fafbfe);border-color:#cdd6e8;}
+  .zone.build{background:linear-gradient(180deg,#f6f3fe,#fcfbff);border-color:#ddd3fb;}
+  .zone.flat{background:#fff;}
+  .zone.runs{background:#fbfbfd;border-color:#e7e8ee;}
+  .opbadge{position:absolute;top:18px;right:18px;display:inline-flex;align-items:center;gap:6px;background:var(--darkblue);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 11px;border-radius:999px;}
+  .opbadge .dot{width:6px;height:6px;border-radius:50%;background:var(--turq);}
+  .zlabel{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--chip);padding:7px 14px;border-radius:999px;margin-bottom:4px;}
+  .zlabel.dark{background:var(--darkblue);}
+  .zlabel.indigo{background:var(--indigo);}
+  .zdesc{font-size:13.5px;color:var(--muted);margin:10px 2px 16px;line-height:1.45;max-width:820px;}
+
+  .grid{display:grid;gap:14px;}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:920px){.g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:1fr;}.g2{grid-template-columns:1fr;}}
+  @media(max-width:560px){.g4{grid-template-columns:1fr;}}
+
+  .card{background:var(--card);border:1px solid var(--gray);border-radius:16px;padding:16px;transition:transform .18s ease,box-shadow .18s ease;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(8,20,40,.08);}
+  .icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:11px;}
+  .icon svg{width:18px;height:18px;}
+  .ic-blue{background:#e8edf7;color:var(--darkblue);}
+  .ic-indigo{background:var(--indigo-soft);color:var(--indigo);}
+  .ic-dark{background:#eef0f5;color:var(--darkblue);}
+  .ic-turq{background:var(--turq-soft);color:var(--turq-deep);}
+  .card h3{margin:0 0 5px;font-size:15px;font-weight:700;color:var(--darkblue);letter-spacing:-.01em;}
+  .card .meta{font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px;}
+  .tag{font-size:10.5px;font-weight:600;color:#566;background:#f1f2f6;border-radius:6px;padding:3px 7px;}
+  .tag.ai{background:var(--indigo-soft);color:var(--indigo);}
+  .tag.key{background:var(--turq-soft);color:var(--turq-deep);}
+
+  .step{position:relative;}
+  .step .num{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+  .runs .card{padding:13px 14px;}
+  .runs .card h3{font-size:13.5px;}
+  .runs .meta{font-size:11.5px;}
+
+  /* ---- v3 additions ---- */
+  .subband{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--indigo);margin:18px 2px 10px;display:flex;align-items:center;gap:10px;}
+  .subband::after{content:"";flex:1;height:1px;background:#e3dbfb;}
+
+  .card.wide{border-left:4px solid var(--turq-deep);}
+  .card.wide .toprow{display:flex;align-items:flex-start;gap:14px;}
+  .card.wide .icon{margin-bottom:0;flex:none;}
+  .newpill{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--turq-deep);background:var(--turq-soft);border-radius:999px;padding:3px 9px;vertical-align:middle;margin-left:8px;}
+  .mergefield{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--indigo);background:var(--indigo-soft);border:1px solid #ddd1fb;border-radius:6px;padding:2px 7px;}
+
+  .deptchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .dchip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:var(--ink);background:#f5f6fa;border:1px solid #e7e8ee;border-radius:999px;padding:3px 9px;}
+  .ddot{width:7px;height:7px;border-radius:50%;}
+  .ddot.strategy{background:var(--indigo);}
+  .ddot.delivery{background:var(--turq-deep);}
+  .ddot.leadership{background:var(--darkblue);}
+
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;}
+  .farrow{display:flex;align-items:center;justify-content:center;color:#b9bdc9;}
+  .farrow svg{width:20px;height:20px;}
+  .flowcard{background:var(--card);border:1px solid var(--gray);border-radius:16px;padding:15px;}
+  .flowcard .stage{font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--indigo);margin-bottom:7px;}
+  .flowcard h3{margin:0 0 5px;font-size:14px;font-weight:700;color:var(--darkblue);}
+  .flowcard .meta{font-size:12px;color:var(--muted);line-height:1.5;}
+  @media(max-width:920px){.flow{grid-template-columns:1fr;}.farrow{transform:rotate(90deg);}}
+
+  .resolved{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--turq-deep);font-weight:600;background:var(--turq-soft);border:1px solid #c8f1e7;border-radius:10px;padding:9px 12px;line-height:1.45;}
+  .resolved svg{width:15px;height:15px;flex:none;}
+  .resolved b{color:var(--ink);}
+
+  .legend{margin-top:24px;background:#fff;border:1px solid var(--gray);border-radius:16px;padding:16px 18px;}
+  .legend h4{margin:0 0 10px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--darkblue);font-weight:800;}
+  .legend h4:not(:first-child){margin-top:16px;}
+  .legend .row{font-size:12.5px;color:var(--muted);line-height:1.6;}
+  .legend b{color:var(--ink);font-weight:700;}
+  .legend .open{color:var(--indigo);font-weight:700;}
+  .footer{margin-top:18px;font-size:11.5px;color:#9aa0ab;font-style:italic;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Onpar Studio</div>
+  <h1>MVP UI Architecture</h1>
+  <p class="sub">For the pilot, you (Onpar) configure the entire brain on behalf of each agency as a concierge setup. The only people who log in are <b>Members</b>, who build a SOW through a four-step builder and shepherd it through review, and <b>Managers</b>, who redline, comment, and approve. The <b>Contracts workspace</b> — the full SOW lifecycle — is the MVP.</p>
+  <div class="scopebar">
+    <span class="stamp"><span class="dot"></span>v3 · Pilot MVP · matches clickable wireframe</span>
+    <span class="roles">Logins:
+      <span class="rolepill"><b>Member</b> · builds &amp; submits</span>
+      <span class="rolepill"><b>Manager</b> · reviews &amp; approves</span>
+      <span class="rolepill op">Setup operated by Onpar</span>
+    </span>
+  </div>
+  <hr class="rule" />
+
+  <!-- SETUP (OPERATED BY ONPAR) -->
+  <div class="bandlabel">Operator setup</div>
+  <div class="zone setup">
+    <span class="opbadge"><span class="dot"></span>You · Onpar</span>
+    <span class="zlabel dark">Setup · Operated by Onpar</span>
+    <p class="zdesc">You own and configure all platform content for the pilot. These are real screens you use during onboarding to seed each agency&#39;s brain — pilot users never see or edit them. The libraries below are what the four-step builder reads from.</p>
+    <div class="grid g4">
+      <div class="card">
+        <div class="icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+        <h3>Rate Cards</h3>
+        <div class="meta">Agency defaults + client-custom rates, resolved per pricing model. The client chosen in Setup decides which card applies; rates freeze when the SOW is signed.</div>
+        <div class="tags"><span class="tag">Bill vs cost rate</span><span class="tag">Client-custom</span><span class="tag">Agency fallback</span><span class="tag key">Freezes at signing</span></div>
+      </div>
+      <div class="card">
+        <div class="icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>Project Type Builder</h3>
+        <div class="meta">Turns a project type into a profitability template — services, activities, per-role hours, and default pricing. 40+ types each load their preset scope at the chosen size.</div>
+        <div class="tags"><span class="tag">Services + Activities</span><span class="tag">Per-role hours</span><span class="tag">Dynamic activities</span><span class="tag">S / M / L presets</span></div>
+      </div>
+      <div class="card">
+        <div class="icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="18" cy="8.5" r="2.6"/><path d="M21 19c0-2.4-1.6-4-3.8-4.3"/></svg></div>
+        <h3>Team &amp; Role Catalog</h3>
+        <div class="meta">People and companies with the roles and cost rates the engine prices against. Roles roll up into departments — Strategy, Delivery / Operations, Leadership.</div>
+        <div class="tags"><span class="tag">Employee</span><span class="tag">Contractor</span><span class="tag">Vendor</span><span class="tag">Agency Partner</span><span class="tag">Departments</span></div>
+      </div>
+      <div class="card">
+        <div class="icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/></svg></div>
+        <h3>Clients &amp; MSA Records</h3>
+        <div class="meta">Client directory that seeds the rate card and context, plus the recorded MSA each SOW hangs under.</div>
+        <div class="tags"><span class="tag">Contacts</span><span class="tag">Currency · NET</span><span class="tag">Custom rate card</span><span class="tag">MSA record</span></div>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr;margin-top:14px;">
+      <div class="card wide">
+        <div class="toprow">
+          <div class="icon ic-turq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/></svg></div>
+          <div>
+            <h3 style="display:flex;align-items:center;flex-wrap:wrap;">Clause Library <span class="newpill"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:var(--turq-deep);"></span>Separate build</span></h3>
+            <div class="meta">Key Assumptions + Exclusions as reusable clause templates with merge fields like <span class="mergefield">{{change_order_rate}}</span>. Clause is first-class; each SOW carries clause <i>instances</i> resolved at generation. Lives in admin / settings alongside rate cards, project types, and the role catalog.</div>
+            <div class="tags"><span class="tag">Reusable clauses</span><span class="tag ai">Merge fields</span><span class="tag">Per-SOW instances</span><span class="tag">Admin / settings</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connect"><div class="line"></div><span class="ctag green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Pre-builds every SOW</span><div class="line"></div></div>
+
+  <!-- PILOT USERS -->
+  <div class="bandlabel">Pilot users</div>
+
+  <!-- MEMBER -->
+  <div class="zone build">
+    <span class="zlabel indigo">Member · Builds &amp; submits SOWs</span>
+    <p class="zdesc">The only build role in the pilot. The brain pre-builds the scope; the Member tailors it across four steps, drafts the SOW, and routes it for approval — then handles redlines and downloads the signed-ready PDF. Price rolls up in code: hours × rates plus the vendor and expense buckets.</p>
+
+    <div class="subband">The four-step builder</div>
+    <div class="grid g4">
+      <div class="card step">
+        <span class="num">1</span>
+        <div class="icon ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v5h5"/><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 11v6M9 14h6"/></svg></div>
+        <h3>Setup</h3>
+        <div class="meta">Pick the project type and size, then the client — which sets the rate card. Set a due date; optionally drop a kickoff transcript for AI scope drafting.</div>
+        <div class="tags"><span class="tag">Type · S/M/L</span><span class="tag">Client = rate card</span><span class="tag ai">Transcript → AI (fast-follow)</span></div>
+      </div>
+      <div class="card step">
+        <span class="num">2</span>
+        <div class="icon ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+        <h3>Services &amp; Activities</h3>
+        <div class="meta">Tailor the preset&#39;s services and activities, each with per-role hours. Dynamic activities scale with quantity (interviews, competitors). Toggle add-on services; margin updates live.</div>
+        <div class="tags"><span class="tag">Per-role hours</span><span class="tag">Dynamic activities</span><span class="tag">Add-on toggles</span><span class="tag ai">Live margin</span></div>
+      </div>
+      <div class="card step">
+        <span class="num">3</span>
+        <div class="icon ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="18" cy="8.5" r="2.4"/><path d="M21 19c0-2.2-1.5-3.8-3.6-4.2"/></svg></div>
+        <h3>Resource Plan</h3>
+        <div class="meta">Assign a person and bill rate to each role; hours flow in from Step 2. Roles are grouped by department, with cost vs standard shown per role.</div>
+        <div class="deptchips">
+          <span class="dchip"><span class="ddot strategy"></span>Strategy</span>
+          <span class="dchip"><span class="ddot delivery"></span>Delivery / Ops</span>
+          <span class="dchip"><span class="ddot leadership"></span>Leadership</span>
+        </div>
+      </div>
+      <div class="card step">
+        <span class="num">4</span>
+        <div class="icon ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v5h5"/><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="m9 15 2 2 4-4"/></svg></div>
+        <h3>Pricing &amp; Review</h3>
+        <div class="meta">Pick a pricing model, set discount, watch margin against target. Three cost buckets total; embedded SOW preview. Generate the draft.</div>
+        <div class="tags"><span class="tag">4 models + T&amp;M</span><span class="tag">Margin guardrail</span><span class="tag">3 cost buckets</span><span class="tag ai">Value builder</span></div>
+      </div>
+    </div>
+
+    <div class="subband">After the build — the SOW lifecycle</div>
+    <div class="flow">
+      <div class="flowcard">
+        <div class="stage">Draft</div>
+        <h3>Draft &amp; Submit</h3>
+        <div class="meta">SOW generates from the agency template. Inline editor with AI section rewrite. Add notes, set the reviewer, and submit for review.</div>
+      </div>
+      <div class="farrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="flowcard">
+        <div class="stage">Changes Requested</div>
+        <h3>Address &amp; Re-submit</h3>
+        <div class="meta">The reviewer&#39;s redlines arrive as suggestions to <b>Accept / Reject</b>; resolve the per-section comment threads, then re-submit.</div>
+      </div>
+      <div class="farrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="flowcard">
+        <div class="stage">Complete</div>
+        <h3>Download PDF</h3>
+        <div class="meta">On approval the SOW locks. Download the PDF to send for signature off-platform. Further changes require a new version.</div>
+      </div>
+    </div>
+
+    <div class="subband">Member surfaces</div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="icon ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2" fill="#fff"/></svg></div>
+        <h3>Contracts Repository</h3>
+        <div class="meta">Every SOW with its status (Draft / In Review / Changes Requested / Complete), pricing model + value, reviewer, and last updated.</div>
+        <div class="tags"><span class="tag">All SOWs</span><span class="tag">Status + value</span><span class="tag">Reviewer · updated</span></div>
+      </div>
+      <div class="card">
+        <div class="icon ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M9 14h6M12 11v6"/></svg></div>
+        <h3>Change Order</h3>
+        <div class="meta">Build a scope/budget delta against a signed SOW and submit it for approval. Reuses the scope builder. Effective scope = SOW + approved COs.</div>
+        <div class="tags"><span class="tag">Delta build</span><span class="tag">Reuses builder</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connect"><div class="line"></div><span class="ctag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 7h10M7 7l3-3M7 7l3 3M17 17H7M17 17l-3-3M17 17l-3 3"/></svg>Submits for review — returns with redlines</span><div class="line"></div></div>
+
+  <!-- MANAGER -->
+  <div class="zone flat">
+    <span class="zlabel">Manager · Reviews &amp; approves</span>
+    <p class="zdesc">In the pilot the Manager&#39;s job is review and sign-off — no building, no configuration. Submitted SOWs wait here; the Manager redlines, comments per section, and either approves or requests changes. Nothing reaches a client until a Manager approves.</p>
+    <div class="grid g3">
+      <div class="card">
+        <div class="icon ic-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg></div>
+        <h3>Review Queue</h3>
+        <div class="meta">Everything awaiting a decision — engagement, pricing model + value, who submitted, and status at a glance.</div>
+        <div class="tags"><span class="tag">Awaiting me</span><span class="tag">Status · value</span></div>
+      </div>
+      <div class="card">
+        <div class="icon ic-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+        <h3>Redline &amp; Comment</h3>
+        <div class="meta">Edit inline as tracked redlines and leave per-section comments. An &ldquo;All markup&rdquo; toggle surfaces every change at once. Edits are proposed, not forced.</div>
+        <div class="tags"><span class="tag">Tracked redlines</span><span class="tag">Per-section comments</span><span class="tag">All-markup toggle</span></div>
+      </div>
+      <div class="card">
+        <div class="icon ic-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.3 2.3L16 9"/></svg></div>
+        <h3>Approve / Request Changes</h3>
+        <div class="meta">One decision: approve (locks the SOW) or request changes (returns it to the Member). A full review-history timeline tracks every step.</div>
+        <div class="tags"><span class="tag key">Approve / request changes</span><span class="tag">Review history</span></div>
+      </div>
+    </div>
+    <div class="resolved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 13l4 4L19 7"/></svg><span><b>Decision locked:</b> Manager redlines are <b>suggestions the Member accepts or rejects</b>, paired with comment threads the Member resolves — the Manager does not force edits.</span></div>
+  </div>
+
+  <div class="connect"><div class="line"></div><span class="ctag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Runs on</span><div class="line"></div></div>
+
+  <!-- RUNS ON -->
+  <div class="zone runs">
+    <span class="zlabel">What runs underneath</span>
+    <p class="zdesc">Not screens — the layers the UI sits on. The AI drafts language, scope, and value hypotheses; the deterministic engine owns every number.</p>
+    <div class="grid g4">
+      <div class="card">
+        <div class="icon ic-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg></div>
+        <h3>Engines</h3>
+        <div class="meta">Pricing across 4 models + T&amp;M · COGS · three-bucket margin (labor, marked-up vendor/partner, pass-through expenses) · discount and value-capture math. Deterministic.</div>
+      </div>
+      <div class="card">
+        <div class="icon ic-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></div>
+        <h3>AI</h3>
+        <div class="meta">Scope + section drafting and rewrite, server-side, plus value-driver hypotheses you confirm. Transcript intake is a fast-follow.</div>
+      </div>
+      <div class="card">
+        <div class="icon ic-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
+        <h3>Data</h3>
+        <div class="meta">PostgreSQL, tenant-scoped. SOW snapshots persist — rates frozen at signing, hours live. Value-driver basis, model, and margin recorded as benchmarking input.</div>
+      </div>
+      <div class="card">
+        <div class="icon ic-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Auth &amp; RBAC</h3>
+        <div class="meta">Two pilot roles — Member and Manager — plus your Onpar operator access for setup.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <h4>Resolved this round</h4>
+    <div class="row"><b>Four-step builder</b> (Setup → Services &amp; Activities → Resource Plan → Pricing &amp; Review). <b>Resource Plan groups roles by department</b> — Strategy / Delivery + Operations / Leadership. <b>Three cost buckets:</b> labor, marked-up vendor/partner, and zero-margin pass-through expenses (OOPs invoiced separately). <b>Value-driver basis is recorded for benchmarking</b> (capture rate × confidence). <b>Manager redlines = accept/reject suggestions.</b> Acceptance is via <b>Download PDF, signed off-platform</b> — no e-signature in the pilot.</div>
+
+    <h4>Open question</h4>
+    <div class="row"><span class="open">Contracts repository layout:</span> a single filtered view for everyone, or a Member list + a separate Manager review-queue?</div>
+
+    <h4>Scope note</h4>
+    <div class="row">For the pilot, the brain is a <b>concierge setup you operate</b> — self-serve Org Admin configuration by agencies is post-pilot. Pilot logins are <b>Member</b> (build) and <b>Manager</b> (review &amp; approve). Deliberately <b>not shown</b> because they are fast-follow or later: AI transcript intake (the upload slot lives in Step 1), Retainer &amp; Subscription pricing, PSA subcontracts, full self-serve MSA authoring, the Super Admin platform console, and the cross-agency benchmarking <i>comparison</i> layer — though its basis is captured now.</div>
+  </div>
+  <p class="footer">Onpar Studio — MVP UI architecture, v3. Operator-configured pilot · updated to match the clickable SOW wireframe. Screen relationships, not final layouts.</p>
+
+</div>
+</body>
+</html>
